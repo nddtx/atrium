@@ -44,6 +44,16 @@ export function secretKeysOf(fields: readonly FieldDescriptor[]): string[] {
   return fields.filter((field) => field.secret).map((field) => field.key);
 }
 
+/** Start values for a new form. Required keys without a default become an empty text. */
+export function initialConfig(config: z.ZodObject): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(config.shape).map(([key, schema]) => {
+      const result = (schema as z.ZodType).safeParse(undefined);
+      return [key, result.success ? result.data : ''];
+    }),
+  );
+}
+
 /**
  * The config schema for files, where secrets may be left out. A missing secret keeps the stored
  * value, which is different from an empty one, so defaults are removed too.

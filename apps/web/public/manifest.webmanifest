@@ -1,0 +1,10 @@
+{
+  "name": "Atrium",
+  "short_name": "Atrium",
+  "description": "Self-hosted homepage and status dashboard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#2b66d9",
+  "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -188,6 +188,12 @@ export function registerPageRoutes(app: FastifyInstance, context: AppContext): v
     const widget = stores.widgets.get(request.params.id);
     if (!widget) throw notFound('Card');
     access.page(viewerOf(request), widget.pageId);
-    return context.widgetData.load(widget);
+    try {
+      return await context.widgetData.load(widget);
+    } catch (error) {
+      // The reason can contain internal addresses, so only editors get to see it.
+      if (can(request, 'content.edit')) throw error;
+      throw new HttpError(502, 'This card cannot load its data right now');
+    }
   });
 }

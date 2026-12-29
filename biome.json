@@ -10,7 +10,8 @@
       "**",
       "!apps/server/drizzle/meta",
       "!docs/schema",
-      "!package-lock.json"
+      "!package-lock.json",
+      "!**/*.md"
     ]
   },
   "formatter": {
@@ -46,9 +47,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "**/test/**"
-      ],
+      "includes": ["**/test/**"],
       "linter": {
         "rules": {
           "suspicious": {

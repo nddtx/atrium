@@ -4,12 +4,13 @@ import {
   getChannelDefinition,
   getWidgetDefinition,
   type ImportSummary,
+  type SettingsPatch,
   type Source,
   uniqueId,
 } from '@atrium/shared';
 import type { Stores } from '../db/stores/index.ts';
 import type { SecretConfig, StoredConfig } from '../lib/secret-config.ts';
-import type { SettingsService } from '../settings.ts';
+import { flattenSettings, type SettingsService } from '../settings.ts';
 
 export interface ApplyOptions {
   /** Who owns the result: `file` for config.yaml, `ui` for an import. */
@@ -65,7 +66,7 @@ export class ConfigApplier {
     try {
       this.#stores.transaction(() => {
         const admins = this.#stores.users.countActiveAdmins();
-        this.#applySettings(document, options, warnings);
+        counts.settings = this.#applySettings(document, options, warnings);
         counts.services = this.#sync(this.#stores.services, document.services, options, warnings);
         counts.bookmarks = this.#sync(
           this.#stores.bookmarkGroups,
@@ -102,10 +103,17 @@ export class ConfigApplier {
     return { applied: !options.dryRun, counts, warnings };
   }
 
-  #applySettings(document: ConfigDocument, options: ApplyOptions, warnings: string[]): void {
+  #applySettings(document: ConfigDocument, options: ApplyOptions, warnings: string[]): Counts {
+    const before = new Map(flattenSettings(this.#settings.values));
+    const count = (settings: SettingsPatch): Counts => {
+      const changed = flattenSettings(settings).filter(
+        ([key, value]) => !sameJson(value, before.get(key)),
+      );
+      return { created: 0, updated: changed.length, removed: 0 };
+    };
     if (options.source === 'file') {
       this.#settings.replaceSource(document.settings, 'file');
-      return;
+      return count(document.settings);
     }
     // Settings from the file stay in charge, so leave them out of the import.
     const managed = new Set(this.#settings.managedKeys);
@@ -119,6 +127,7 @@ export class ConfigApplier {
     );
     if (managed.size > 0) warnings.push('Settings from config.yaml were not changed.');
     this.#settings.update(editable);
+    return count(editable);
   }
 
   /** Makes the rows of one table match `entries`. */
