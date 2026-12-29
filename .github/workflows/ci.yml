@@ -55,9 +55,19 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+  # Builds and starts the image on both platforms that a release contains.
   docker:
-    runs-on: ubuntu-24.04
+    name: docker (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: amd64
+            runner: ubuntu-24.04
+          - platform: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -66,8 +76,8 @@ jobs:
           context: .
           load: true
           tags: atrium:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
       - name: Test the image with Docker Compose
         run: sh docker/smoke-test.sh
         env:

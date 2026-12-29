@@ -1,6 +1,6 @@
 # Publishes the container image when you push a version tag:
 #
-#   npm version 1.2.0 --workspaces --include-workspace-root --no-git-tag-version
+#   npm version 1.2.0 --workspaces --include-workspace-root --no-git-tag-version --ignore-scripts
 #   (update CHANGELOG.md, commit)
 #   git tag v1.2.0 && git push origin main v1.2.0
 name: Release
@@ -55,8 +55,10 @@ jobs:
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Reuses what the checks have just built.
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

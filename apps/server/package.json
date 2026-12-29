@@ -1,6 +1,6 @@
 {
   "name": "@atrium/server",
-  "version": "0.1.0",
+  "version": "0.1.0-rc.1",
   "private": true,
   "description": "Atrium API server and scheduler",
   "license": "Apache-2.0",
@@ -13,7 +13,7 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@atrium/shared": "^0.1.0",
+    "@atrium/shared": "*",
     "@fastify/cookie": "^11.1.6",
     "@fastify/helmet": "^13.2.1",
     "@fastify/multipart": "^10.1.10",

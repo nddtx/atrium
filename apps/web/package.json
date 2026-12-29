@@ -1,6 +1,6 @@
 {
   "name": "@atrium/web",
-  "version": "0.1.0",
+  "version": "0.1.0-rc.1",
   "private": true,
   "description": "Atrium web interface",
   "license": "Apache-2.0",
@@ -11,7 +11,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@atrium/shared": "^0.1.0",
+    "@atrium/shared": "*",
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",

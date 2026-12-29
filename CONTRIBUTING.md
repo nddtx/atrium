@@ -60,7 +60,9 @@ Common tasks:
 ## Releases
 
 1. Update `CHANGELOG.md`.
-2. Set the version: `npm version 1.2.0 --workspaces --include-workspace-root --no-git-tag-version`
+2. Set the version: `npm version 1.2.0 --workspaces --include-workspace-root --no-git-tag-version --ignore-scripts`
 3. Commit, then tag and push: `git tag v1.2.0 && git push origin main v1.2.0`
 
 The release workflow runs all checks, publishes the image for amd64 and arm64 to the GitHub container registry, and creates the release.
+
+To try the release process first, use a version such as `1.2.0-rc.1`. It becomes a pre-release and does not change the image tag `latest`.
