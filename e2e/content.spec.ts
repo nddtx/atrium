@@ -24,7 +24,8 @@ test('an admin adds a service with a check and sees its status live', async ({ p
   await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   const card = page.locator('[data-card="service"]').filter({ hasText: 'Photo library' });
-  await expect(card.getByText('Up')).toBeVisible({ timeout: 10_000 });
+  // Exact, because the card also contains the word "uptime".
+  await expect(card.getByText('Up', { exact: true })).toBeVisible({ timeout: 10_000 });
 
   // The next check fails. The page hears about it without a reload.
   target.answerWith(500);
@@ -33,7 +34,7 @@ test('an admin adds a service with a check and sees its status live', async ({ p
   await details.getByRole('button', { name: 'Check now' }).click();
   await expect(details.getByText('Last check failed')).toBeVisible({ timeout: 10_000 });
   await page.keyboard.press('Escape');
-  await expect(card.getByText('Down')).toBeVisible();
+  await expect(card.getByText('Down', { exact: true })).toBeVisible();
   await target.stop();
 });
 

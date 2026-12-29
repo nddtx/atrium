@@ -11,7 +11,8 @@ export default defineConfig({
   testDir: 'e2e',
   workers: process.env.CI ? 2 : 4,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // A retry would find the data that the first attempt left on the shared server.
+  retries: 0,
   timeout: 30_000,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
