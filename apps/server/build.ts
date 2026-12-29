@@ -1,9 +1,9 @@
-/** Bundles the server into dist/index.js. Packages from npm stay external and are installed next to it. */
+/** Bundles the server into dist. Packages from npm stay external and are installed next to it. */
 import { build } from 'esbuild';
 
 await build({
-  entryPoints: ['src/index.ts'],
-  outfile: 'dist/index.js',
+  entryPoints: ['src/index.ts', 'src/reset-password.ts'],
+  outdir: 'dist',
   bundle: true,
   platform: 'node',
   target: 'node26',

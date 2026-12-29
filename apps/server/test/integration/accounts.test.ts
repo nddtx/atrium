@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { resetPassword } from '../../src/auth/reset-password.ts';
 import { type Client, PASSWORD, startServer, type TestServer } from './harness.ts';
 
 let server: TestServer;
@@ -204,6 +205,25 @@ describe('page visibility', () => {
     const seen = (await visitor.get('/services')).body[0];
     expect(seen.check).toBeUndefined();
     expect(seen.status.message).toBeNull();
+  });
+});
+
+describe('the command for a forgotten password', () => {
+  it('sets a new password, enables the account and ends its sessions', async () => {
+    const user = await server.addUser(admin, 'ann', 'viewer');
+    const { body: users } = await admin.get('/users');
+    const { id } = users.find((entry: any) => entry.username === 'ann');
+    await admin.must('PATCH', `/users/${id}`, { disabled: true });
+
+    const password = await resetPassword(server.context.stores, ' Ann ');
+    expect((await user.get('/bootstrap')).body.user).toBeNull();
+    expect((await user.login('ann')).status).toBe(401);
+    expect((await user.login('ann', password ?? '')).status).toBe(200);
+    expect((await admin.get('/audit')).text).not.toContain(password);
+  });
+
+  it('does nothing for an unknown user', async () => {
+    expect(await resetPassword(server.context.stores, 'nobody')).toBeNull();
   });
 });
 

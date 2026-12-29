@@ -33,13 +33,19 @@ export function suggestService(
 /** Reads the container list. This is the only Docker request that Atrium makes. */
 export class DockerDiscovery {
   readonly #agent: Agent;
+  readonly #origin: string;
 
-  constructor(socketPath: string) {
-    this.#agent = new Agent({ connect: { socketPath, timeout: 5000 } });
+  /** `address` is the path of a socket, or `tcp://host:port` for a socket proxy. */
+  constructor(address: string) {
+    const remote = /^(?:tcp|http):\/\/(.+)$/.exec(address)?.[1];
+    this.#origin = `http://${remote ?? 'docker'}`;
+    this.#agent = new Agent({
+      connect: { timeout: 5000, ...(!remote && { socketPath: address }) },
+    });
   }
 
   async list(hostname: string): Promise<Omit<DockerContainer, 'alreadyAdded'>[]> {
-    const response = await request('http://docker/containers/json?all=true', {
+    const response = await request(`${this.#origin}/containers/json?all=true`, {
       dispatcher: this.#agent,
     });
     if (response.statusCode !== 200) {

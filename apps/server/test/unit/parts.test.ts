@@ -1,9 +1,12 @@
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { SECRET_MASK } from '@atrium/shared';
 import { describe, expect, it } from 'vitest';
 import { LoginLimiter } from '../../src/auth/login-limiter.ts';
 import { hashPassword, verifyPassword } from '../../src/auth/passwords.ts';
-import { suggestService } from '../../src/docker/discovery.ts';
+import { DockerDiscovery, suggestService } from '../../src/docker/discovery.ts';
 import { detectImageType } from '../../src/icons/library.ts';
 import { sanitizeCss } from '../../src/lib/css.ts';
 import { SecretBox } from '../../src/lib/secret-box.ts';
@@ -181,6 +184,28 @@ describe('weather codes', () => {
       'partly-cloudy',
       'cloudy',
     ]);
+  });
+});
+
+describe('Docker discovery', () => {
+  it('reads the container list through a socket proxy', async () => {
+    const paths: string[] = [];
+    const proxy = createServer((request, response) => {
+      paths.push(`${request.method} ${request.url}`);
+      const base = { Image: 'nginx:1', State: 'running', Ports: [] };
+      response.end(
+        JSON.stringify([
+          { ...base, Id: 'a'.repeat(64), Names: ['/web'], Labels: {} },
+          { ...base, Id: 'b'.repeat(64), Names: ['/hidden'], Labels: { 'atrium.ignore': 'true' } },
+        ]),
+      );
+    }).listen(0, '127.0.0.1');
+    await once(proxy, 'listening');
+    const { port } = proxy.address() as AddressInfo;
+    const containers = await new DockerDiscovery(`tcp://127.0.0.1:${port}`).list('nas.lan');
+    proxy.close();
+    expect(paths).toEqual(['GET /containers/json?all=true']);
+    expect(containers.map(({ name }) => name)).toEqual(['web']);
   });
 });
 
