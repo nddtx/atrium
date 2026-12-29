@@ -2,6 +2,7 @@ import type { CalendarData, CalendarEvent } from '@atrium/shared';
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { formatTime } from '../lib/format.ts';
 import { useBootstrap } from '../lib/queries.ts';
 import { IconButton } from '../ui/button.tsx';
 import { dayKey, eventsByDay, monthDays, startOf, upcomingEvents } from './calendar.ts';
@@ -22,7 +23,7 @@ interface CalendarProps {
 }
 
 function Calendar({ events, showAgenda }: CalendarProps) {
-  const { weekStart, hourCycle } = useBootstrap().general;
+  const { weekStart } = useBootstrap().general;
   const today = new Date();
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<string>();
@@ -33,12 +34,16 @@ function Calendar({ events, showAgenda }: CalendarProps) {
 
   const formatDay = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
   const formatWeekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-  const formatWhen = (event: CalendarEvent) =>
-    new Intl.DateTimeFormat(undefined, {
-      ...(!selected && { weekday: 'short', day: 'numeric', month: 'short' }),
-      ...(!event.allDay && { hour: '2-digit', minute: '2-digit' }),
-      hourCycle: hourCycle === '24h' ? 'h23' : 'h12',
-    }).format(startOf(event));
+  const formatWhen = (event: CalendarEvent) => {
+    const start = startOf(event);
+    const day = new Intl.DateTimeFormat(undefined, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }).format(start);
+    if (event.allDay) return selected ? 'All day' : day;
+    return selected ? formatTime(start) : `${day}, ${formatTime(start)}`;
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -113,9 +118,7 @@ function Calendar({ events, showAgenda }: CalendarProps) {
           {agenda.length === 0 && <li className="text-muted">Nothing planned on this day.</li>}
           {agenda.map((event) => (
             <li key={`${event.start} ${event.feed} ${event.title}`} className="flex gap-2.5">
-              <span className="shrink-0 text-muted tabular-nums">
-                {selected && event.allDay ? 'All day' : formatWhen(event)}
-              </span>
+              <span className="shrink-0 text-muted tabular-nums">{formatWhen(event)}</span>
               <span className="min-w-0 truncate" title={`${event.title} (${event.feed})`}>
                 {event.title}
               </span>

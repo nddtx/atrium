@@ -19,6 +19,7 @@ import type {
 } from '@atrium/shared';
 import { QueryClient, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { api, RequestError, setCsrfToken } from './api.ts';
+import { setClock } from './format.ts';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,10 +54,11 @@ export function invalidate(areas: readonly ChangeArea[]): Promise<unknown> {
   return Promise.all(areas.map((area) => queryClient.invalidateQueries({ queryKey: [area] })));
 }
 
-/** Loads the first data and hands the CSRF token to the API client. */
+/** Loads the first data, and hands the parts that are needed outside of React to their modules. */
 export async function loadBootstrap(): Promise<Bootstrap> {
   const data = await api.get<Bootstrap>('/bootstrap');
   setCsrfToken(data.csrfToken);
+  setClock(data.general.hourCycle);
   return data;
 }
 

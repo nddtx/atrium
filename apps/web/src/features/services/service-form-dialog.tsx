@@ -91,7 +91,7 @@ export function ServiceFormDialog({ service, onClose, onSaved }: ServiceFormDial
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" required error={errors.name}>
-          <TextInput autoFocus value={values.name} onChange={(value) => set('name', value)} />
+          <TextInput value={values.name} onChange={(value) => set('name', value)} />
         </Field>
         <Field label="Group" error={errors.group}>
           <GroupInput value={values.group} onChange={(value) => set('group', value)} />

@@ -19,12 +19,12 @@ interface SectionProps {
 export function Section({ title, description, actions, children }: SectionProps) {
   return (
     <section aria-label={title} className="card p-5">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
         <div className="min-w-0">
           <h2 className="font-semibold text-lg leading-tight">{title}</h2>
           {description && <p className="mt-1 max-w-prose text-muted text-sm">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
       </div>
       {children}
     </section>

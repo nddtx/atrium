@@ -106,7 +106,6 @@ function IconSearchDialog({ initialQuery, onSelect, onClose }: IconSearchDialogP
         placeholder="Search icons"
         value={query}
         onChange={setQuery}
-        autoFocus
       />
       <div className="min-h-64">
         {results.isPending && deferredQuery && <Spinner label="Searching" />}

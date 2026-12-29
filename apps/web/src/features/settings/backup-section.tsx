@@ -54,7 +54,7 @@ function Backups() {
   return (
     <Section
       title="Backups"
-      description="A backup holds the database, uploaded icons, config.yaml and the encryption key. Keep downloaded files private."
+      description="A backup holds the database, uploaded icons and config.yaml. The key for stored passwords is not in it, so save data/secret.key separately before you move to another machine."
       actions={
         <>
           <input

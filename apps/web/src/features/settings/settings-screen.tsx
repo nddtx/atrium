@@ -134,7 +134,7 @@ export default function SettingsScreen() {
 
   return (
     <Layout>
-      <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
         <nav aria-label="Settings">
           <ul className="scroll-area flex gap-1 md:sticky md:top-20 md:flex-col">
             {allowed.map(({ id, label, icon: Icon }) => (

@@ -169,7 +169,7 @@ function History({ serviceId }: { serviceId: string }) {
           <h3 className="mb-1.5 font-semibold text-sm">Changes</h3>
           <ul className="flex flex-col gap-1.5 text-sm">
             {data.events.slice(0, 20).map((event) => (
-              <li key={event.at} className="flex flex-wrap items-baseline gap-x-3">
+              <li key={event.at} className="flex flex-wrap items-center gap-x-3">
                 <Status state={event.state} className="w-16" />
                 <span className="text-muted tabular-nums">{formatDateTime(event.at)}</span>
                 {event.message && <span className="min-w-0 break-words">{event.message}</span>}

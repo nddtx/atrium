@@ -90,7 +90,6 @@ export function MaintenanceDialog({ window: current, onClose }: MaintenanceDialo
     >
       <Field label="Name" required error={errors.name}>
         <TextInput
-          autoFocus
           placeholder="Weekly updates"
           value={values.name}
           onChange={(value) => set('name', value)}

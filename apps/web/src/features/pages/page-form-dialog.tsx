@@ -62,7 +62,7 @@ export function PageFormDialog({ page, onClose, onSaved }: PageFormDialogProps) 
       }
     >
       <Field label="Name" required error={errors.name}>
-        <TextInput autoFocus value={values.name} onChange={(value) => set('name', value)} />
+        <TextInput value={values.name} onChange={(value) => set('name', value)} />
       </Field>
       <IconField
         value={values.icon}

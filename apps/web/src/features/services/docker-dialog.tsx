@@ -63,8 +63,8 @@ export function DockerDialog({ onClose }: { onClose: () => void }) {
       {!data && isFetching && <Spinner label="Asking Docker" />}
       {data && !data.enabled && (
         <Notice title="Docker discovery is off">
-          Set ATRIUM_DOCKER_SOCKET or ATRIUM_DOCKER_URL to turn it on. Access to the Docker socket
-          is powerful, so read docs/docker-discovery.md first.
+          Set ATRIUM_DOCKER_DISCOVERY=true to turn it on. Access to the Docker socket is powerful,
+          so read docs/docker-discovery.md first.
         </Notice>
       )}
       {data?.enabled && containers.length === 0 && <Notice>No running containers found.</Notice>}

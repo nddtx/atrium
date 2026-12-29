@@ -37,6 +37,7 @@ export function registerAuthRoutes(app: FastifyInstance, context: AppContext): v
       needsSetup: needsSetup(),
       user: currentUser(request),
       csrfToken: request.session?.csrfToken ?? null,
+      revision: context.events.revision,
       general: settings.values.general,
       appearance,
       customCssVersion: context.customCssVersion(),

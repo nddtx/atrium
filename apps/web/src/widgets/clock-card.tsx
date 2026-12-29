@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useBootstrap } from '../lib/queries.ts';
+import { formatTime } from '../lib/format.ts';
 import type { WidgetProps } from './registry.ts';
 
 /** The current time, updated exactly when the shown second or minute changes. */
@@ -18,16 +18,9 @@ function useNow(step: number): number {
 }
 
 export function ClockCard({ config }: WidgetProps<'clock'>) {
-  const { general } = useBootstrap();
   const now = useNow(config.showSeconds ? 1000 : 60_000);
   const zone = config.timeZone ? { timeZone: config.timeZone } : {};
-  const time = new Intl.DateTimeFormat(undefined, {
-    ...zone,
-    hour: general.hourCycle === '24h' ? '2-digit' : 'numeric',
-    minute: '2-digit',
-    ...(config.showSeconds && { second: '2-digit' }),
-    hourCycle: general.hourCycle === '24h' ? 'h23' : 'h12',
-  }).format(now);
+  const time = formatTime(now, { ...zone, ...(config.showSeconds && { second: '2-digit' }) });
   const date = new Intl.DateTimeFormat(undefined, {
     ...zone,
     weekday: 'long',

@@ -58,7 +58,7 @@ export function BookmarkGroupDialog({ group, onClose, onSaved }: BookmarkGroupDi
       }
     >
       <Field label="Name" required error={errors.name}>
-        <TextInput autoFocus value={values.name} onChange={(value) => set('name', value)} />
+        <TextInput value={values.name} onChange={(value) => set('name', value)} />
       </Field>
       <IconField
         value={values.icon}
@@ -170,7 +170,7 @@ function LinkDialog({ link, onSave, onClose }: LinkDialogProps) {
       }
     >
       <Field label="Name" required error={nameError}>
-        <TextInput autoFocus value={values.name} onChange={(name) => set({ name })} />
+        <TextInput value={values.name} onChange={(name) => set({ name })} />
       </Field>
       <Field label="Address" required error={urlError}>
         <TextInput

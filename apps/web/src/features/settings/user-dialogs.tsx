@@ -69,7 +69,6 @@ export function UserDialog({ user, onClose }: UserDialogProps) {
           error={errors.username}
         >
           <TextInput
-            autoFocus
             autoCapitalize="none"
             value={values.username}
             onChange={(value) => set('username', value.toLowerCase())}

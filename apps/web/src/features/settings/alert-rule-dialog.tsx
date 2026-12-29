@@ -55,7 +55,6 @@ export function AlertRuleDialog({ rule, onClose }: AlertRuleDialogProps) {
     >
       <Field label="Name" required error={errors.name}>
         <TextInput
-          autoFocus
           placeholder="Tell me when something is down"
           value={values.name}
           onChange={(value) => set('name', value)}

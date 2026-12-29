@@ -37,6 +37,8 @@ export interface Bootstrap {
   needsSetup: boolean;
   user: CurrentUser | null;
   csrfToken: string | null;
+  /** Changes with every live event, see LiveEvent. */
+  revision: string;
   general: Settings['general'];
   appearance: Omit<Settings['appearance'], 'customCss'>;
   /** Changes when the custom CSS changes. Null without custom CSS. */
@@ -153,6 +155,8 @@ export interface DockerContainer {
 
 /** Events on the /api/events stream. */
 export type LiveEvent =
+  /** The first message of a stream. The client reloads if its data has another revision. */
+  | { type: 'hello'; revision: string }
   | { type: 'service'; id: string; status: ServiceStatus }
   /** Something else changed. The client reloads the listed areas. */
   | { type: 'changed'; areas: ChangeArea[] };

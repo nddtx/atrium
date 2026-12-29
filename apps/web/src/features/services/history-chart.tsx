@@ -1,6 +1,6 @@
 import type { HistoryBucket, HistoryRange, ServiceHistory } from '@atrium/shared';
 import { type PointerEvent, useId, useMemo, useState } from 'react';
-import { formatDateTime, formatLatency } from '../../lib/format.ts';
+import { formatDateTime, formatDay, formatLatency, formatTime } from '../../lib/format.ts';
 import { useWidth } from '../../lib/use-width.ts';
 
 const HOUR = 3_600_000;
@@ -108,12 +108,7 @@ export function HistoryChart({ history, now }: HistoryChartProps) {
     setHovered(nearest);
   }
 
-  const formatTick = new Intl.DateTimeFormat(
-    undefined,
-    history.range === 'day'
-      ? { hour: '2-digit', minute: '2-digit' }
-      : { day: 'numeric', month: 'short' },
-  );
+  const formatTick = history.range === 'day' ? formatTime : formatDay;
 
   return (
     <div ref={ref} className="relative">
@@ -158,7 +153,7 @@ export function HistoryChart({ history, now }: HistoryChartProps) {
               fontSize="12"
               fill="var(--muted)"
             >
-              {formatTick.format(at)}
+              {formatTick(at)}
             </text>
           ))}
           <path
@@ -214,7 +209,9 @@ export function HistoryChart({ history, now }: HistoryChartProps) {
           style={{ left: Math.max(0, Math.min(width - 176, middle(hovered) - 88)) }}
         >
           <p className="text-muted">{formatDateTime(hovered.at)}</p>
-          <p className="font-semibold text-sm">{formatLatency(hovered.latencyMs)}</p>
+          <p className="font-semibold text-sm">
+            {hovered.latencyMs === null ? 'No answer' : formatLatency(hovered.latencyMs)}
+          </p>
           <p>
             {hovered.total - hovered.up} of {hovered.total} checks failed
           </p>

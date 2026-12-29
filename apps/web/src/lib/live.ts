@@ -1,8 +1,14 @@
-import type { LiveEvent, ServiceView } from '@atrium/shared';
+import type { Bootstrap, LiveEvent, ServiceView } from '@atrium/shared';
 import { useEffect } from 'react';
 import { invalidate, queryClient } from './queries.ts';
 
 function handle(event: LiveEvent): void {
+  if (event.type === 'hello') {
+    // Something changed after the page was loaded, or while the connection was interrupted.
+    const loaded = queryClient.getQueryData<Bootstrap>(['bootstrap'])?.revision;
+    if (event.revision !== loaded) void queryClient.invalidateQueries();
+    return;
+  }
   if (event.type === 'changed') {
     void invalidate(event.areas);
     return;
@@ -20,16 +26,7 @@ export function useLiveUpdates(identity: string | null): void {
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new identity must reconnect.
   useEffect(() => {
     const source = new EventSource('/api/events');
-    let interrupted = false;
     source.onmessage = (message) => handle(JSON.parse(message.data) as LiveEvent);
-    source.onerror = () => {
-      interrupted = true;
-    };
-    source.onopen = () => {
-      // Events may have been missed, for example while the computer was asleep.
-      if (interrupted) void queryClient.invalidateQueries();
-      interrupted = false;
-    };
     return () => source.close();
   }, [identity]);
 }

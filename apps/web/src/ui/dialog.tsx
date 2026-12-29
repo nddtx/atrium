@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { X } from 'lucide-react';
 import { type FormEvent, type ReactNode, useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Button, IconButton } from './button.tsx';
 
 interface DialogProps {
@@ -19,6 +20,9 @@ const widths = { small: 'max-w-md', medium: 'max-w-xl', large: 'max-w-3xl' };
 /**
  * A modal dialog. Render it while it is open. The native element keeps the focus inside, closes on
  * Escape and returns the focus afterwards.
+ *
+ * It is placed at the end of the document. A dialog that opens from the form of another dialog would
+ * otherwise be a form inside a form, and browsers do not handle a submit there.
  */
 export function Dialog({
   title,
@@ -37,6 +41,8 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // The browser would choose the close button. A form is easier to use from its first field.
+    dialog?.querySelector<HTMLElement>('input:not([hidden]), textarea, select')?.focus();
     return () => dialog?.close();
   }, []);
 
@@ -51,7 +57,7 @@ export function Dialog({
     </>
   );
 
-  return (
+  return createPortal(
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the dialog already.
     <dialog
       ref={ref}
@@ -89,7 +95,7 @@ export function Dialog({
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event: FormEvent) => {
               event.preventDefault();
-              // Forms in nested dialogs bubble through React even though the DOM separates them.
+              // React events also reach the dialog that opened this one.
               event.stopPropagation();
               onSubmit();
             }}
@@ -100,7 +106,8 @@ export function Dialog({
           body
         )}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 

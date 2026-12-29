@@ -13,10 +13,32 @@ export function formatRelative(at: number, now = Date.now()): string {
   return 'just now';
 }
 
+let hourCycle: 'h23' | 'h12' = 'h23';
+
+/** Follows the clock setting of the site. Called when the first data arrives. */
+export function setClock(clock: '24h' | '12h'): void {
+  hourCycle = clock === '24h' ? 'h23' : 'h12';
+}
+
 export function formatDateTime(at: number | string): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(at),
-  );
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hourCycle,
+  }).format(new Date(at));
+}
+
+export function formatTime(at: number | Date, options: Intl.DateTimeFormatOptions = {}): string {
+  return new Intl.DateTimeFormat(undefined, {
+    hour: hourCycle === 'h23' ? '2-digit' : 'numeric',
+    minute: '2-digit',
+    hourCycle,
+    ...options,
+  }).format(at);
+}
+
+export function formatDay(at: number | Date): string {
+  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(at);
 }
 
 export function formatBytes(bytes: number): string {

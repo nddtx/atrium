@@ -41,6 +41,7 @@ export function registerEventRoutes(app: FastifyInstance, context: AppContext): 
 
     const unsubscribe = events.subscribe((event) => {
       const role = viewer?.role ?? null;
+      if (event.type === 'hello') return;
       if (event.type === 'changed') {
         visibleServices = undefined;
         if (event.areas.includes('users') && !refreshViewer()) return;
@@ -55,6 +56,8 @@ export function registerEventRoutes(app: FastifyInstance, context: AppContext): 
       const canEdit = hasPermission(role, 'content.edit');
       send(canEdit ? event : { ...event, status: { ...event.status, message: null } });
     });
+
+    send({ type: 'hello', revision: events.revision });
 
     /** Picks up role changes. Ends the stream if the session is no longer valid. */
     function refreshViewer(): boolean {
