@@ -49,7 +49,7 @@ The server looks at the time and size of `config.yaml` every three seconds. File
 
 ### 10. A missing or broken file changes nothing
 
-If the file has an error, or disappears, the last good configuration stays active. Otherwise, a typing mistake or a volume that is not mounted would delete services together with their history. To hand the items back to the UI, remove the file and choose "Make items editable".
+If the file has an error, or disappears, the last good configuration stays active. Otherwise, a typing mistake or a volume that is not mounted would delete services together with their history. To hand the items back to the UI, remove the file and choose "Unlock the items".
 
 ### 11. Users that leave the file are kept
 
@@ -119,18 +119,34 @@ Lucide and Simple Icons come with the app and are drawn in the text color, so th
 
 ### 26. Live updates through Server-Sent Events
 
-Updates only flow from the server to the browser. SSE needs no protocol upgrade, works through every proxy, and browsers reconnect on their own.
+Updates only flow from the server to the browser. SSE needs no protocol upgrade, works through every proxy, and browsers reconnect on their own. Each stream starts with a revision number. If it differs from the one of the loaded data, the browser loads the data again, so changes during a connection break are not missed.
 
 ### 27. Stacked cards on small screens
 
-Below 768 pixels, cards become one column in reading order: top to bottom, then left to right. A separate mobile layout would double the work of arranging a page.
+Below 640 pixels, cards become one column in reading order: top to bottom, then left to right. Below 860 pixels they take half or the full width. A separate mobile layout would double the work of arranging a page.
+
+### 28. Our own rules for moving cards with the keyboard
+
+react-grid-layout handles the mouse and touch. Its keyboard support is missing, so `arrange.ts` moves and resizes cards with small pure functions that follow the same rules (no overlap, no gaps above a card).
+
+### 29. Dialogs at the end of the document
+
+A dialog can open another one, for example "New service" from the settings of a card. If both are forms, the browser sees a form inside a form and reloads the page on submit. Every dialog is therefore placed at the end of `<body>`.
+
+### 30. The settings load on demand
+
+Most visits never open the settings, so their code is a separate file. The rest is one bundle, because the pages of the app share nearly all of it.
 
 ## Repository
 
-### 28. Repository address
+### 31. Repository address
 
 Links and the image name use `github.com/nddtx/atrium` and `ghcr.io/nddtx/atrium`. If the repository moves, search for `nddtx/atrium`.
 
-### 29. Rootless container with a read-only file system
+### 32. Rootless container with a read-only file system
 
 The image runs as user 1000 without capabilities. Only `/data` and `/tmp` are writable.
+
+### 33. A command for a forgotten password
+
+There is no "forgot password" link, because a home server often has no way to send mail. Whoever can run a command in the container controls the data anyway, so `reset-password.js` adds no risk.

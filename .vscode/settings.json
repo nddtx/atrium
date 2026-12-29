@@ -1,0 +1,8 @@
+{
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "tailwindCSS.experimental.configFile": "apps/web/src/styles.css",
+  "yaml.schemas": {
+    "docs/schema/config.schema.json": ["config/*.yaml", ".dev/config.yaml"]
+  }
+}

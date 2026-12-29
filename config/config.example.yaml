@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nddtx/atrium/main/docs/schema/config.schema.json
+#
+# An example configuration. Copy it to config/config.yaml and change it. Atrium loads the file at
+# the start and again a few seconds after every change. Everything in it is read-only in the UI,
+# and everything you make in the UI stays next to it.
+#
+# All keys are explained in docs/configuration.md.
+version: 1
+
+settings:
+  general:
+    siteTitle: Home
+    timeZone: Europe/Amsterdam
+  appearance:
+    theme: system
+    accent: "#2b66d9"
+
+services:
+  - id: router
+    name: Router
+    icon: lucide:router
+    url: http://192.168.1.1
+    group: Network
+    check:
+      type: ping
+      host: 192.168.1.1
+
+  - id: jellyfin
+    name: Jellyfin
+    icon: di:jellyfin
+    url: http://192.168.1.10:8096
+    description: Films and series
+    group: Media
+    tags: [video]
+    check:
+      type: http
+      url: http://192.168.1.10:8096/health
+      interval: 60
+
+  - id: dns
+    name: Pi-hole
+    icon: di:pi-hole
+    url: http://192.168.1.2/admin
+    group: Network
+    check:
+      type: dns
+      hostname: example.com
+      resolver: 192.168.1.2
+
+bookmarks:
+  - id: development
+    name: Development
+    links:
+      - name: GitHub
+        url: https://github.com
+        icon: si:github
+        favorite: true
+      - name: MDN
+        url: https://developer.mozilla.org
+        icon: si:mdnwebdocs
+
+pages:
+  - id: start
+    name: Start
+    icon: lucide:house
+    visibility: members
+    widgets:
+      # The grid has 12 columns. x and w count columns, y and h count rows.
+      - { id: start-search, type: search, x: 0, y: 0, w: 9, h: 1 }
+      - { id: start-clock, type: clock, x: 9, y: 0, w: 3, h: 2 }
+      - id: start-services
+        type: service-group
+        title: Services
+        x: 0
+        y: 1
+        w: 5
+        h: 6
+      - id: start-links
+        type: bookmarks
+        title: Development
+        x: 5
+        y: 1
+        w: 4
+        h: 6
+        config:
+          groupId: development
+
+# Alerts through ntfy. Set NTFY_TOKEN in the .env file, then remove the "#" signs.
+#
+# channels:
+#   - id: phone
+#     name: Phone
+#     type: ntfy
+#     config:
+#       topic: my-home-alerts
+#       token: ${NTFY_TOKEN}
+#
+# alertRules:
+#   - id: everything
+#     name: Everything
+#     channels: [phone]
+#     failureThreshold: 3
