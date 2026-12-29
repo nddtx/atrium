@@ -4,7 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). The format is ba
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.0] - 2026-12-29
 
 The first version.
 

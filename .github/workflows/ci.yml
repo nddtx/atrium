@@ -71,6 +71,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
+        with:
+          # The event contains the email address of whoever pushed. Without this option, it ends up in
+          # the log and in the public build information of the image.
+          driver-opts: provenance-add-gha=false
       - uses: docker/build-push-action@v7
         with:
           context: .

@@ -1,6 +1,6 @@
 {
   "name": "@atrium/web",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0",
   "private": true,
   "description": "Atrium web interface",
   "license": "Apache-2.0",
