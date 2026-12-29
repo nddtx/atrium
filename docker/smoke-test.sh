@@ -5,14 +5,21 @@
 # It uses its own project name and removes that project's containers and volumes afterwards.
 set -eu
 export COMPOSE_PROJECT_NAME=atrium-smoke
+export COMPOSE_PATH_SEPARATOR=:
+export COMPOSE_FILE=docker-compose.yml:docker/smoke-test.yml
 export ATRIUM_HTTP_PORT="${ATRIUM_HTTP_PORT:-3900}"
+export ATRIUM_HTTPS_PORT="${ATRIUM_HTTPS_PORT:-3943}"
 export ATRIUM_DOMAIN=localhost
 base="http://127.0.0.1:$ATRIUM_HTTP_PORT"
 cookies=$(mktemp)
 
 cleanup() {
   status=$?
-  [ "$status" -eq 0 ] || docker compose --profile https logs --tail 100
+  if [ "$status" -ne 0 ]; then
+    docker compose --profile https logs --tail 100
+    echo "Ports in use:"
+    ss -ltn || true
+  fi
   docker compose --profile https down --volumes
   rm -f "$cookies"
   exit "$status"
@@ -47,7 +54,7 @@ curl --fail --silent --cookie "$cookies" --header "$json" --header "x-csrf-token
 
 step "Caddy serves the app over HTTPS"
 curl --fail --silent --insecure --retry 10 --retry-delay 1 --retry-all-errors \
-  https://localhost/api/health | grep -q '"status":"ok"'
+  "https://localhost:$ATRIUM_HTTPS_PORT/api/health" | grep -q '"status":"ok"'
 
 step "Data survives a restart"
 docker compose restart atrium

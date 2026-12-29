@@ -1,0 +1,6 @@
+# Added to docker-compose.yml by smoke-test.sh. The ports 80 and 443 can be in use on the machine
+# that runs the test, so Caddy gets another one.
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:${ATRIUM_HTTPS_PORT}:443"

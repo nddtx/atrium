@@ -29,6 +29,8 @@ Create the admin account before you forward the ports, because the first visitor
 
 `ATRIUM_BIND=127.0.0.1` closes port 3000 for other computers, so that nobody can go around the proxy. If the certificate does not arrive, `docker compose logs caddy` shows why. Usually the DNS record is not active yet, or port 80 is blocked.
 
+If Caddy does not start and Docker reports `address already in use`, another program on the server uses port 80 or 443. On a NAS, that is often its own web interface. Move that program to another port, or [use your own reverse proxy](#your-own-reverse-proxy).
+
 ## An internal certificate
 
 For a home network without a public domain. Caddy creates its own certificate authority (CA). Your devices show a warning until you tell them to trust it.
