@@ -1,0 +1,78 @@
+# Start Atrium:                docker compose up -d
+# Start Atrium with HTTPS:     docker compose --profile https up -d
+#
+# Settings go in a file called .env. Copy .env.example to get started.
+name: atrium
+
+services:
+  atrium:
+    image: ${ATRIUM_IMAGE:-ghcr.io/nddtx/atrium:latest}
+    # Used when the image cannot be downloaded, or with `docker compose up --build`.
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${ATRIUM_BIND:-0.0.0.0}:${ATRIUM_HTTP_PORT:-3000}:3000"
+    # Passes everything in .env to the container, so config.yaml can refer to your own variables.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ATRIUM_PORT: 3000
+      ATRIUM_DATA_DIR: /data
+      ATRIUM_CONFIG_FILE: /config/config.yaml
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - atrium-data:/data
+      - ./config:/config:ro
+      # Docker discovery. Read docs/docker-discovery.md before you uncomment this: access to the
+      # socket is equal to root access on the host.
+      # - /var/run/docker.sock:/var/run/docker.sock:ro
+    # Also for Docker discovery: the id of the group that owns the socket on the host.
+    # group_add:
+    #   - "${DOCKER_GID:-999}"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      # Lets the ping check work without extra privileges.
+      net.ipv4.ping_group_range: "0 2147483647"
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on:
+      atrium:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ATRIUM_DOMAIN: ${ATRIUM_DOMAIN:-localhost}
+      ATRIUM_TLS: ${ATRIUM_TLS:-auto}
+      ATRIUM_ACME_EMAIL: ${ATRIUM_ACME_EMAIL:-}
+    entrypoint: ["/bin/sh", "/etc/atrium/caddy-entrypoint.sh"]
+    volumes:
+      - ./docker/caddy-entrypoint.sh:/etc/atrium/caddy-entrypoint.sh:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  atrium-data:
+  caddy-data:
+  caddy-config:

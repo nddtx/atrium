@@ -1,0 +1,48 @@
+{
+  "name": "atrium",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted homepage and status dashboard",
+  "license": "Apache-2.0",
+  "author": "Nicholas D",
+  "homepage": "https://github.com/nddtx/atrium",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nddtx/atrium.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "npm run build -w @atrium/web && npm run build -w @atrium/server",
+    "start": "npm run start -w @atrium/server",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p packages/shared && tsc -p apps/server && tsc -p apps/web && tsc -p tsconfig.tools.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "npm run db:generate -w @atrium/server",
+    "schema:generate": "node scripts/generate-schema.ts",
+    "check": "npm run lint && npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "smtp-server": "^3.23.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.0"
+    }
+  }
+}

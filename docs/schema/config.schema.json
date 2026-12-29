@@ -1,0 +1,2268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "default": 1,
+      "type": "number",
+      "const": 1
+    },
+    "settings": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "general": {
+          "type": "object",
+          "properties": {
+            "siteTitle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "homePage": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Id of the page to open first. Empty opens the first page."
+            },
+            "timeZone": {
+              "type": "string",
+              "description": "IANA time zone for schedules. Empty uses the TZ variable of the server."
+            },
+            "hourCycle": {
+              "type": "string",
+              "enum": [
+                "24h",
+                "12h"
+              ]
+            },
+            "weekStart": {
+              "type": "string",
+              "enum": [
+                "monday",
+                "sunday"
+              ]
+            },
+            "openLinksInNewTab": {
+              "type": "boolean"
+            },
+            "rawHistoryDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "description": "Days to keep every single check result."
+            },
+            "hourlyHistoryDays": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 1095,
+              "description": "Days to keep hourly totals."
+            }
+          },
+          "additionalProperties": false
+        },
+        "appearance": {
+          "type": "object",
+          "properties": {
+            "theme": {
+              "type": "string",
+              "enum": [
+                "system",
+                "light",
+                "dark"
+              ]
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "font": {
+              "type": "string",
+              "enum": [
+                "hanken",
+                "inter",
+                "serif",
+                "mono",
+                "system"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "comfortable",
+                "compact"
+              ]
+            },
+            "backgroundType": {
+              "type": "string",
+              "enum": [
+                "default",
+                "solid",
+                "gradient",
+                "image"
+              ]
+            },
+            "backgroundColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "gradientFrom": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "gradientTo": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "gradientAngle": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "backgroundImage": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": ""
+                },
+                {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              ]
+            },
+            "backgroundDim": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "Percent of darkening (or lightening in the light theme) over a background image."
+            },
+            "cardOpacity": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 100
+            },
+            "cardBlur": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 40
+            },
+            "customCss": {
+              "type": "string",
+              "maxLength": 50000
+            }
+          },
+          "additionalProperties": false
+        },
+        "backup": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "frequency": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly"
+              ]
+            },
+            "time": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "keep": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "description": "Scheduled backups to keep."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "services": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "url": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "maxLength": 2048
+              }
+            ]
+          },
+          "icon": {
+            "default": "",
+            "type": "string",
+            "maxLength": 2048,
+            "description": "lucide:<name>, si:<name>, di:<name>, upload:<file>, an image URL, or an emoji."
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 300
+          },
+          "group": {
+            "default": "",
+            "type": "string",
+            "maxLength": 60
+          },
+          "tags": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "kind": {
+            "default": "internal",
+            "description": "Self-hosted (internal) or a third-party site (external).",
+            "type": "string",
+            "enum": [
+              "internal",
+              "external"
+            ]
+          },
+          "check": {
+            "default": {
+              "type": "none"
+            },
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "url": {
+                    "default": "",
+                    "description": "Defaults to the service's own URL.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": ""
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    ]
+                  },
+                  "method": {
+                    "default": "GET",
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "HEAD",
+                      "POST"
+                    ]
+                  },
+                  "expectedStatus": {
+                    "default": "200-299",
+                    "type": "string",
+                    "pattern": "^\\d{3}(-\\d{3})?(\\s*,\\s*\\d{3}(-\\d{3})?)*$",
+                    "description": "Accepted HTTP status codes and ranges, for example \"200-299,401\"."
+                  },
+                  "keyword": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "keywordMode": {
+                    "default": "present",
+                    "type": "string",
+                    "enum": [
+                      "present",
+                      "absent"
+                    ]
+                  },
+                  "followRedirects": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "ignoreTlsErrors": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "interval": {
+                    "default": 60,
+                    "description": "Seconds between checks.",
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 86400
+                  },
+                  "timeout": {
+                    "default": 10,
+                    "description": "Seconds before one attempt fails.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "retries": {
+                    "default": 1,
+                    "description": "Extra attempts before a check counts as failed.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "tcp"
+                  },
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "pattern": "^[A-Za-z0-9_[][A-Za-z0-9._:%\\]-]*$"
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  },
+                  "interval": {
+                    "default": 60,
+                    "description": "Seconds between checks.",
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 86400
+                  },
+                  "timeout": {
+                    "default": 10,
+                    "description": "Seconds before one attempt fails.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "retries": {
+                    "default": 1,
+                    "description": "Extra attempts before a check counts as failed.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "type",
+                  "host",
+                  "port"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "ping"
+                  },
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "pattern": "^[A-Za-z0-9_[][A-Za-z0-9._:%\\]-]*$"
+                  },
+                  "interval": {
+                    "default": 60,
+                    "description": "Seconds between checks.",
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 86400
+                  },
+                  "timeout": {
+                    "default": 10,
+                    "description": "Seconds before one attempt fails.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "retries": {
+                    "default": 1,
+                    "description": "Extra attempts before a check counts as failed.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "type",
+                  "host"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "dns"
+                  },
+                  "hostname": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "pattern": "^[A-Za-z0-9_[][A-Za-z0-9._:%\\]-]*$"
+                  },
+                  "recordType": {
+                    "default": "A",
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "AAAA",
+                      "CNAME",
+                      "MX",
+                      "NS",
+                      "TXT",
+                      "SRV",
+                      "PTR"
+                    ]
+                  },
+                  "resolver": {
+                    "default": "",
+                    "description": "DNS server to ask. Empty uses the system resolver.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": ""
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253,
+                        "pattern": "^[A-Za-z0-9_[][A-Za-z0-9._:%\\]-]*$"
+                      }
+                    ]
+                  },
+                  "expectedValue": {
+                    "default": "",
+                    "description": "Fail unless one record contains this text.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "interval": {
+                    "default": 60,
+                    "description": "Seconds between checks.",
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 86400
+                  },
+                  "timeout": {
+                    "default": 10,
+                    "description": "Seconds before one attempt fails.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "retries": {
+                    "default": 1,
+                    "description": "Extra attempts before a check counts as failed.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "type",
+                  "hostname"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bookmarks": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "icon": {
+            "default": "",
+            "type": "string",
+            "maxLength": 2048,
+            "description": "lucide:<name>, si:<name>, di:<name>, upload:<file>, an image URL, or an emoji."
+          },
+          "links": {
+            "default": [],
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "icon": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 2048,
+                  "description": "lucide:<name>, si:<name>, di:<name>, upload:<file>, an image URL, or an emoji."
+                },
+                "description": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "favorite": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pages": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "icon": {
+            "default": "lucide:layout-dashboard",
+            "type": "string",
+            "maxLength": 2048,
+            "description": "lucide:<name>, si:<name>, di:<name>, upload:<file>, an image URL, or an emoji."
+          },
+          "visibility": {
+            "default": "members",
+            "type": "string",
+            "enum": [
+              "public",
+              "members",
+              "private"
+            ]
+          },
+          "allowedUsers": {
+            "default": [],
+            "description": "Viewers who may open a private page.",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            }
+          },
+          "widgets": {
+            "default": [],
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "service"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "serviceId": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "showUptime": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "showHistory": {
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Service status",
+                  "description": "One service with its current status, response time and recent checks."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "service-group"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        "layout": {
+                          "default": "list",
+                          "type": "string",
+                          "enum": [
+                            "list",
+                            "tiles"
+                          ]
+                        },
+                        "showDescription": {
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Service group",
+                  "description": "Every service in a group, with live status."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "system"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "showCpu": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "showMemory": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "showDisk": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "showUptime": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "diskPath": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "System resources",
+                  "description": "CPU, memory, disk and uptime of the machine Atrium runs on."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "bookmarks"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "groupId": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "layout": {
+                          "default": "list",
+                          "type": "string",
+                          "enum": [
+                            "list",
+                            "icons"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Bookmark group",
+                  "description": "Links from one bookmark group, or your favorites from all groups."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "search"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "engines": {
+                          "default": [
+                            {
+                              "name": "DuckDuckGo",
+                              "url": "https://duckduckgo.com/?q=%s"
+                            },
+                            {
+                              "name": "Google",
+                              "url": "https://www.google.com/search?q=%s"
+                            },
+                            {
+                              "name": "Wikipedia",
+                              "url": "https://en.wikipedia.org/w/index.php?search=%s"
+                            }
+                          ],
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "url": {
+                                "type": "string",
+                                "maxLength": 1000
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "autofocus": {
+                          "default": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Search bar",
+                  "description": "Search the web with the engines you choose."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "clock"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "timeZone": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "showSeconds": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "showDate": {
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Clock and date",
+                  "description": "The time and date, in any time zone."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "weather"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "default": "open-meteo",
+                          "type": "string",
+                          "enum": [
+                            "open-meteo",
+                            "openweathermap"
+                          ]
+                        },
+                        "apiKey": {
+                          "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "location": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "latitude": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": -90,
+                              "maximum": 90
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "longitude": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "units": {
+                          "default": "metric",
+                          "type": "string",
+                          "enum": [
+                            "metric",
+                            "imperial"
+                          ]
+                        },
+                        "days": {
+                          "default": 4,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 5
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Weather",
+                  "description": "Current conditions and a forecast for one place."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "note"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 50000
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Note",
+                  "description": "Text with Markdown formatting."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "rss"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "default": "",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": ""
+                            },
+                            {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          ]
+                        },
+                        "limit": {
+                          "default": 10,
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "showDate": {
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "RSS feed",
+                  "description": "Latest entries from an RSS or Atom feed."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "calendar"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "feeds": {
+                          "default": [],
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "url": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "showAgenda": {
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Calendar",
+                  "description": "A month view with events from iCal feeds."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "iframe"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "default": "",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": ""
+                            },
+                            {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          ]
+                        },
+                        "allowSameOrigin": {
+                          "default": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Embedded page",
+                  "description": "Another website inside a card."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "custom-api"
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "config": {
+                      "default": {},
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "default": "",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": ""
+                            },
+                            {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          ]
+                        },
+                        "method": {
+                          "default": "GET",
+                          "type": "string",
+                          "enum": [
+                            "GET",
+                            "POST"
+                          ]
+                        },
+                        "headers": {
+                          "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                          "type": "string",
+                          "maxLength": 5000
+                        },
+                        "body": {
+                          "default": "",
+                          "type": "string",
+                          "maxLength": 10000
+                        },
+                        "rows": {
+                          "default": [
+                            {
+                              "label": "",
+                              "template": "{{ value }}"
+                            }
+                          ],
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 60
+                              },
+                              "template": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              }
+                            },
+                            "required": [
+                              "template"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "refreshSeconds": {
+                          "default": 60,
+                          "type": "integer",
+                          "minimum": 10,
+                          "maximum": 86400
+                        },
+                        "link": {
+                          "default": "",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": ""
+                            },
+                            {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "additionalProperties": false,
+                  "title": "Custom API",
+                  "description": "Values from any JSON API, formatted with templates."
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "channels": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "type": {
+                "type": "string",
+                "const": "email"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  },
+                  "port": {
+                    "default": 587,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  },
+                  "security": {
+                    "default": "starttls",
+                    "type": "string",
+                    "enum": [
+                      "starttls",
+                      "tls",
+                      "none"
+                    ]
+                  },
+                  "allowInvalidCertificate": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "username": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 320
+                  },
+                  "password": {
+                    "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 320
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "host",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "config"
+            ],
+            "additionalProperties": false,
+            "title": "Email"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "type": {
+                "type": "string",
+                "const": "discord"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "webhookUrl": {
+                    "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "username": {
+                    "default": "Atrium",
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "mention": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "config"
+            ],
+            "additionalProperties": false,
+            "title": "Discord"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "type": {
+                "type": "string",
+                "const": "ntfy"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "serverUrl": {
+                    "default": "https://ntfy.sh",
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "topic": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  },
+                  "token": {
+                    "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "priority": {
+                    "default": "4",
+                    "type": "string",
+                    "enum": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ]
+                  }
+                },
+                "required": [
+                  "topic"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "config"
+            ],
+            "additionalProperties": false,
+            "title": "ntfy"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "type": {
+                "type": "string",
+                "const": "telegram"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "botToken": {
+                    "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "chatId": {
+                    "type": "string",
+                    "pattern": "^(-?\\d+|@[A-Za-z0-9_]+)$"
+                  },
+                  "silent": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "chatId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "config"
+            ],
+            "additionalProperties": false,
+            "title": "Telegram"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "type": {
+                "type": "string",
+                "const": "webhook"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "method": {
+                    "default": "POST",
+                    "type": "string",
+                    "enum": [
+                      "POST",
+                      "PUT"
+                    ]
+                  },
+                  "headers": {
+                    "description": "Secret. Use an environment variable, for example ${MY_SECRET}.",
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "template": {
+                    "default": "{\n  \"event\": {{ event | json }},\n  \"service\": {{ service.name | json }},\n  \"title\": {{ title | json }},\n  \"message\": {{ message | json }},\n  \"time\": {{ time | json }}\n}",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "config"
+            ],
+            "additionalProperties": false,
+            "title": "Webhook"
+          }
+        ]
+      }
+    },
+    "alertRules": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "services": {
+            "default": [],
+            "description": "Service ids. Empty means every service.",
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+              "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+            }
+          },
+          "channels": {
+            "minItems": 1,
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+              "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+            },
+            "description": "Channel ids."
+          },
+          "failureThreshold": {
+            "default": 3,
+            "description": "Failed checks in a row before an alert is sent.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "notifyRecovery": {
+            "default": true,
+            "type": "boolean"
+          },
+          "cooldownMinutes": {
+            "default": 30,
+            "description": "Minimum minutes between two outage alerts for the same service.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10080
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "channels"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "maintenance": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "services": {
+            "default": [],
+            "description": "Service ids. Empty means every service.",
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+              "description": "Stable identifier: lowercase letters, digits, \"-\" and \"_\"."
+            }
+          },
+          "schedule": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "once"
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "weekly"
+                  },
+                  "days": {
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "mon",
+                        "tue",
+                        "wed",
+                        "thu",
+                        "fri",
+                        "sat",
+                        "sun"
+                      ]
+                    }
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "durationMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10080
+                  }
+                },
+                "required": [
+                  "type",
+                  "days",
+                  "startTime",
+                  "durationMinutes"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "schedule"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "users": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "displayName": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "role": {
+            "default": "viewer",
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "viewer"
+            ]
+          },
+          "disabled": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "title": "Atrium configuration",
+  "description": "Configuration file for the Atrium dashboard (config.yaml)."
+}
